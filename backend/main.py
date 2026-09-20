@@ -46,7 +46,8 @@ app.add_middleware(
 Base.metadata.create_all(bind=engine)
 
 SRI_LANKA_TZ = ZoneInfo("Asia/Colombo")
-PASSWORD_RESET_TOKEN_MINUTES = int(os.getenv("PASSWORD_RESET_TOKEN_MINUTES", "30"))
+PASSWORD_RESET_TOKEN_MINUTES = int(
+    os.getenv("PASSWORD_RESET_TOKEN_MINUTES", "30"))
 
 
 def sri_lanka_now():
@@ -78,15 +79,20 @@ def local_naive_now():
 
 def word_search_layout(quiz, user_id, stage=0):
     items = (quiz.word_search_config or {}).get("items", [])
-    words = ["".join(ch for ch in item["word"].upper() if ch.isalpha()) for item in items]
+    words = ["".join(ch for ch in item["word"].upper() if ch.isalpha())
+             for item in items]
     longest_word = max((len(word) for word in words), default=8)
-    letter_density_size = math.ceil(math.sqrt(sum(len(word) for word in words) * 3))
+    letter_density_size = math.ceil(
+        math.sqrt(sum(len(word) for word in words) * 3))
     size = max(10, min(20, max(longest_word, letter_density_size)))
-    seed = hashlib.sha256(f"{quiz.id}:{user_id}:{stage}:{os.getenv('SECRET_KEY', 'codeprolk')}".encode()).digest()
+    seed = hashlib.sha256(
+        f"{quiz.id}:{user_id}:{stage}:{os.getenv('SECRET_KEY', 'codeprolk')}".encode()).digest()
     rng = random.Random(seed)
-    grid = [[rng.choice(string.ascii_uppercase) for _ in range(size)] for _ in range(size)]
+    grid = [[rng.choice(string.ascii_uppercase)
+             for _ in range(size)] for _ in range(size)]
     placements = []
-    directions = [(0,1),(1,0),(1,1),(1,-1),(0,-1),(-1,0),(-1,-1),(-1,1)]
+    directions = [(0, 1), (1, 0), (1, 1), (1, -1),
+                  (0, -1), (-1, 0), (-1, -1), (-1, 1)]
     for item in items:
         word = "".join(ch for ch in item["word"].upper() if ch.isalpha())
         placed = None
@@ -97,18 +103,22 @@ def word_search_layout(quiz, user_id, stage=0):
             if not (0 <= end_row < size and 0 <= end_col < size):
                 continue
             cells = [(row + dr*i, col + dc*i) for i in range(len(word))]
-            if all(grid[r][c] == word[i] or not any((r,c) in p["cells"] for p in placements) for i,(r,c) in enumerate(cells)):
+            if all(grid[r][c] == word[i] or not any((r, c) in p["cells"] for p in placements) for i, (r, c) in enumerate(cells)):
                 placed = cells
-                for i,(r,c) in enumerate(cells): grid[r][c] = word[i]
+                for i, (r, c) in enumerate(cells):
+                    grid[r][c] = word[i]
                 break
         if not placed:
-            raise HTTPException(status_code=500, detail="Unable to generate word search.")
-        placements.append({"word": word, "clue": item.get("clue", "Find the hidden term."), "cells": placed})
+            raise HTTPException(
+                status_code=500, detail="Unable to generate word search.")
+        placements.append({"word": word, "clue": item.get(
+            "clue", "Find the hidden term."), "cells": placed})
     return grid, placements
 
 
 def word_search_payload(quiz, user, db):
-    progress = db.query(models.WordSearchProgress).filter_by(user_id=user.id, quiz_id=quiz.id).first()
+    progress = db.query(models.WordSearchProgress).filter_by(
+        user_id=user.id, quiz_id=quiz.id).first()
     if not progress:
         _, placements = word_search_layout(quiz, user.id, 0)
         return {
@@ -133,11 +143,13 @@ def word_search_payload(quiz, user, db):
     completed_all = len(found) == len(placements)
     timed_out = remaining == 0 and not completed_all
     finished = bool(progress.completed_at) or timed_out or completed_all
-    submission = db.query(models.Submission).filter_by(user_id=user.id, quiz_id=quiz.id).first()
+    submission = db.query(models.Submission).filter_by(
+        user_id=user.id, quiz_id=quiz.id).first()
     if finished and not submission:
         if not progress.completed_at:
             progress.completed_at = datetime.utcnow()
-        time_bonus = min(len(placements), remaining // 30) if completed_all else 0
+        time_bonus = min(len(placements), remaining //
+                         30) if completed_all else 0
         submission = models.Submission(
             user_id=user.id,
             quiz_id=quiz.id,
@@ -173,7 +185,8 @@ def bug_hunt_round_data(quiz, user_id, round_index):
         return None
     source = rounds[round_index]
     seed = hashlib.sha256(
-        f"bug-hunt:{quiz.id}:{user_id}:{round_index}:{os.getenv('SECRET_KEY', 'codeprolk')}".encode()
+        f"bug-hunt:{quiz.id}:{user_id}:{round_index}:{os.getenv('SECRET_KEY', 'codeprolk')}".encode(
+        )
     ).digest()
     rng = random.Random(seed)
     diagnosis_order = list(range(len(source["diagnoses"])))
@@ -194,7 +207,8 @@ def bug_hunt_round_data(quiz, user_id, round_index):
 
 def bug_hunt_payload(quiz, user, db):
     rounds = (quiz.bug_hunt_config or {}).get("rounds", [])
-    progress = db.query(models.BugHuntProgress).filter_by(user_id=user.id, quiz_id=quiz.id).first()
+    progress = db.query(models.BugHuntProgress).filter_by(
+        user_id=user.id, quiz_id=quiz.id).first()
     if not progress:
         return {
             "started": False,
@@ -218,7 +232,8 @@ def bug_hunt_payload(quiz, user, db):
     base_score = sum(int(answer.get("points", 0)) for answer in answers)
     perfect = completed_all and base_score == len(rounds) * 3
     speed_bonus = 1 if perfect and remaining > 0 else 0
-    submission = db.query(models.Submission).filter_by(user_id=user.id, quiz_id=quiz.id).first()
+    submission = db.query(models.Submission).filter_by(
+        user_id=user.id, quiz_id=quiz.id).first()
 
     if finished and not submission:
         if not progress.completed_at:
@@ -234,9 +249,11 @@ def bug_hunt_payload(quiz, user, db):
         db.add(submission)
         db.commit()
 
-    current = None if finished else bug_hunt_round_data(quiz, user.id, progress.current_round)
+    current = None if finished else bug_hunt_round_data(
+        quiz, user.id, progress.current_round)
     if current:
-        current = {key: value for key, value in current.items() if not key.startswith("correct_") and key != "explanation"}
+        current = {key: value for key, value in current.items(
+        ) if not key.startswith("correct_") and key != "explanation"}
 
     return {
         "started": True,
@@ -256,19 +273,24 @@ def bug_hunt_payload(quiz, user, db):
 def validate_bug_hunt_rounds(raw_rounds):
     rounds = raw_rounds or []
     if not 1 <= len(rounds) <= 5:
-        raise HTTPException(status_code=400, detail="Bug Hunt requires between one and five rounds.")
+        raise HTTPException(
+            status_code=400, detail="Bug Hunt requires between one and five rounds.")
     cleaned = []
     for number, item in enumerate(rounds, start=1):
-        lines = [str(line).rstrip() for line in item.get("code_lines", []) if str(line).strip()]
-        diagnoses = [str(option).strip() for option in item.get("diagnoses", [])]
+        lines = [str(line).rstrip()
+                 for line in item.get("code_lines", []) if str(line).strip()]
+        diagnoses = [str(option).strip()
+                     for option in item.get("diagnoses", [])]
         fixes = [str(option).strip() for option in item.get("fixes", [])]
         buggy_line = int(item.get("buggy_line", -1))
         correct_diagnosis = int(item.get("correct_diagnosis", -1))
         correct_fix = int(item.get("correct_fix", -1))
         if not 3 <= len(lines) <= 12 or not 3 <= len(diagnoses) <= 5 or not 3 <= len(fixes) <= 5:
-            raise HTTPException(status_code=400, detail=f"Bug Hunt round {number} requires 3–12 code lines and 3–5 diagnosis and repair choices.")
+            raise HTTPException(
+                status_code=400, detail=f"Bug Hunt round {number} requires 3–12 code lines and 3–5 diagnosis and repair choices.")
         if not all(diagnoses) or not all(fixes) or not 0 <= buggy_line < len(lines) or not 0 <= correct_diagnosis < len(diagnoses) or not 0 <= correct_fix < len(fixes):
-            raise HTTPException(status_code=400, detail=f"Bug Hunt round {number} has incomplete or invalid answers.")
+            raise HTTPException(
+                status_code=400, detail=f"Bug Hunt round {number} has incomplete or invalid answers.")
         cleaned.append({
             "title": str(item.get("title", f"Round {number}")).strip() or f"Round {number}",
             "code_lines": lines,
@@ -292,7 +314,8 @@ OPTIMAL_POINT_TYPES = {
 def validate_optimal_point_rounds(raw_rounds):
     rounds = raw_rounds or []
     if not 1 <= len(rounds) <= 5:
-        raise HTTPException(status_code=400, detail="Optimal Point requires between one and five rounds.")
+        raise HTTPException(
+            status_code=400, detail="Optimal Point requires between one and five rounds.")
     cleaned = []
     for number, item in enumerate(rounds, start=1):
         chart_type = str(item.get("chart_type", "learning_curve"))
@@ -301,7 +324,8 @@ def validate_optimal_point_rounds(raw_rounds):
         curve_strength = float(item.get("curve_strength", 1))
         noise = float(item.get("noise", 1.2))
         if chart_type not in OPTIMAL_POINT_TYPES or not 15 <= target_x <= 85 or not 3 <= tolerance <= 15 or not .5 <= curve_strength <= 2 or not 0 <= noise <= 5:
-            raise HTTPException(status_code=400, detail=f"Optimal Point round {number} has invalid chart settings.")
+            raise HTTPException(
+                status_code=400, detail=f"Optimal Point round {number} has invalid chart settings.")
         cleaned.append({
             "title": str(item.get("title", f"Round {number}")).strip() or f"Round {number}",
             "prompt": str(item.get("prompt", "Select the optimal point.")).strip() or "Select the optimal point.",
@@ -320,9 +344,11 @@ def optimal_point_round_data(quiz, user_id, round_index):
     if round_index < 0 or round_index >= len(rounds):
         return None
     source = rounds[round_index]
-    seed = hashlib.sha256(f"optimal:{quiz.id}:{user_id}:{round_index}:{os.getenv('SECRET_KEY', 'codeprolk')}".encode()).digest()
+    seed = hashlib.sha256(
+        f"optimal:{quiz.id}:{user_id}:{round_index}:{os.getenv('SECRET_KEY', 'codeprolk')}".encode()).digest()
     rng = random.Random(seed)
-    target_x = max(15, min(85, float(source.get("target_x", 65)) + rng.uniform(-3.5, 3.5)))
+    target_x = max(
+        15, min(85, float(source.get("target_x", 65)) + rng.uniform(-3.5, 3.5)))
     chart_type = source.get("chart_type", "learning_curve")
     strength = float(source.get("curve_strength", 1))
     noise = float(source.get("noise", 1.2))
@@ -330,38 +356,47 @@ def optimal_point_round_data(quiz, user_id, round_index):
     secondary_points = []
     for x in range(0, 101, 5):
         if chart_type == "elbow_curve":
-            y = 18 + 72 * math.exp(-x / max(8, target_x / (2.8 * strength))) + max(0, x - target_x) * .055
+            y = 18 + 72 * \
+                math.exp(-x / max(8, target_x / (2.8 * strength))) + \
+                max(0, x - target_x) * .055
         elif chart_type == "roc_threshold":
             y = 18 + 67 * math.exp(-((x - target_x) ** 2) / (620 / strength))
         elif chart_type == "linear_intersection":
             slope = .38 * strength
             y = 25 + slope * x
             secondary_y = 25 + slope * target_x * 2 - slope * x
-            secondary_points.append({"x": x, "y": round(max(5, min(95, secondary_y)), 2)})
+            secondary_points.append(
+                {"x": x, "y": round(max(5, min(95, secondary_y)), 2)})
         elif chart_type == "break_even":
             slope = .5 * strength
             y = 12 + slope * x
             secondary_y = 12 + slope * target_x + .12 * (x - target_x)
-            secondary_points.append({"x": x, "y": round(max(5, min(95, secondary_y)), 2)})
+            secondary_points.append(
+                {"x": x, "y": round(max(5, min(95, secondary_y)), 2)})
         elif chart_type == "precision_recall":
             slope = .52 * strength
             y = 24 + slope * x
             secondary_y = 24 + slope * target_x * 2 - slope * x
-            secondary_points.append({"x": x, "y": round(max(5, min(95, secondary_y)), 2)})
+            secondary_points.append(
+                {"x": x, "y": round(max(5, min(95, secondary_y)), 2)})
         elif chart_type == "bias_variance":
             y = 20 + ((x - target_x) ** 2) / (95 / strength)
         elif chart_type in {"regularization", "quadratic_vertex"}:
             direction = -1 if chart_type == "regularization" else 1
-            y = (82 if direction < 0 else 18) + direction * ((x - target_x) ** 2) / (92 / strength)
+            y = (82 if direction < 0 else 18) + direction * \
+                ((x - target_x) ** 2) / (92 / strength)
         elif chart_type == "convergence":
             y = 18 + 70 * math.exp(-x / max(8, target_x / (2.5 * strength)))
         elif chart_type == "saturation":
-            y = 18 + 68 * (1 - math.exp(-x / max(8, target_x / (2.5 * strength))))
+            y = 18 + 68 * \
+                (1 - math.exp(-x / max(8, target_x / (2.5 * strength))))
         elif chart_type == "piecewise_transition":
             y = 18 + .68 * min(x, target_x) + .13 * max(0, x - target_x)
         else:
-            y = 25 + 58 * (1 - math.exp(-x / (24 / strength))) - max(0, x - target_x) * (.48 * strength)
-        jitter = 0 if chart_type == "linear_intersection" else rng.uniform(-noise, noise)
+            y = 25 + 58 * (1 - math.exp(-x / (24 / strength))) - \
+                max(0, x - target_x) * (.48 * strength)
+        jitter = 0 if chart_type == "linear_intersection" else rng.uniform(
+            -noise, noise)
         points.append({"x": x, "y": round(max(5, min(95, y + jitter)), 2)})
     target_y = min(points, key=lambda point: abs(point["x"] - target_x))["y"]
     labels = {
@@ -388,10 +423,11 @@ def optimal_point_round_data(quiz, user_id, round_index):
 
 def optimal_point_payload(quiz, user, db):
     rounds = (quiz.optimal_point_config or {}).get("rounds", [])
-    progress = db.query(models.OptimalPointProgress).filter_by(user_id=user.id, quiz_id=quiz.id).first()
+    progress = db.query(models.OptimalPointProgress).filter_by(
+        user_id=user.id, quiz_id=quiz.id).first()
     if not progress:
         current = optimal_point_round_data(quiz, user.id, 0)
-        return {"started": False, "finished": False, "round_number": 1, "total_rounds": len(rounds), "remaining_seconds": quiz.duration_seconds, "score": 0, "max_score": len(rounds) * 3 + 1, "round": {k:v for k,v in current.items() if k not in {"target_x","target_y","tolerance","explanation"}}, "results": []}
+        return {"started": False, "finished": False, "round_number": 1, "total_rounds": len(rounds), "remaining_seconds": quiz.duration_seconds, "score": 0, "max_score": len(rounds) * 3 + 1, "round": {k: v for k, v in current.items() if k not in {"target_x", "target_y", "tolerance", "explanation"}}, "results": []}
     elapsed = int((datetime.utcnow() - progress.started_at).total_seconds())
     remaining = max(0, quiz.duration_seconds - elapsed)
     answers = list(progress.answers or [])
@@ -401,13 +437,19 @@ def optimal_point_payload(quiz, user, db):
     base_score = sum(int(answer.get("points", 0)) for answer in answers)
     perfect = complete and base_score == len(rounds) * 3
     speed_bonus = 1 if perfect and remaining > 0 else 0
-    submission = db.query(models.Submission).filter_by(user_id=user.id, quiz_id=quiz.id).first()
+    submission = db.query(models.Submission).filter_by(
+        user_id=user.id, quiz_id=quiz.id).first()
     if finished and not submission:
         progress.completed_at = progress.completed_at or datetime.utcnow()
-        submission = models.Submission(user_id=user.id, quiz_id=quiz.id, selected_index=-1, is_correct=perfect, score=base_score + speed_bonus, max_score=len(rounds) * 3 + 1)
-        db.add(submission); db.commit()
-    current = None if finished else optimal_point_round_data(quiz, user.id, progress.current_round)
-    if current: current = {k:v for k,v in current.items() if k not in {"target_x","target_y","tolerance","explanation"}}
+        submission = models.Submission(user_id=user.id, quiz_id=quiz.id, selected_index=-1,
+                                       is_correct=perfect, score=base_score + speed_bonus, max_score=len(rounds) * 3 + 1)
+        db.add(submission)
+        db.commit()
+    current = None if finished else optimal_point_round_data(
+        quiz, user.id, progress.current_round)
+    if current:
+        current = {k: v for k, v in current.items() if k not in {
+            "target_x", "target_y", "tolerance", "explanation"}}
     return {"started": True, "finished": finished, "round_number": min(progress.current_round + 1, len(rounds)), "total_rounds": len(rounds), "remaining_seconds": remaining, "score": submission.score if submission else base_score, "max_score": len(rounds) * 3 + 1, "round": current, "results": answers if finished else [], "speed_bonus": speed_bonus if finished else 0, "completion_reason": "completed" if complete else "timeout" if timed_out else None}
 
 
@@ -431,7 +473,8 @@ def send_password_reset_email(email: str, reset_url: str):
     smtp_port = int(os.getenv("SMTP_PORT", "587"))
     smtp_username = os.getenv("SMTP_USERNAME")
     smtp_password = os.getenv("SMTP_PASSWORD")
-    smtp_from = os.getenv("SMTP_FROM", smtp_username or "no-reply@codeprolk.com")
+    smtp_from = os.getenv(
+        "SMTP_FROM", smtp_username or "no-reply@codeprolk.com")
     smtp_tls = os.getenv("SMTP_TLS", "true").lower() != "false"
 
     if not smtp_host:
@@ -469,7 +512,8 @@ def send_password_reset_email(email: str, reset_url: str):
 @app.on_event("startup")
 def startup_event():
     if os.getenv("SMTP_HOST"):
-        print(f"SMTP configured for password reset: {os.getenv('SMTP_HOST')}:{os.getenv('SMTP_PORT', '587')}")
+        print(
+            f"SMTP configured for password reset: {os.getenv('SMTP_HOST')}:{os.getenv('SMTP_PORT', '587')}")
     else:
         print("SMTP not configured. Password reset emails will not be delivered.")
     create_default_admin()
@@ -589,7 +633,8 @@ def forgot_password(
             try:
                 send_password_reset_email(user.email, reset_url)
             except Exception as exc:
-                print(f"Unable to send password reset email to {user.email}: {exc}")
+                print(
+                    f"Unable to send password reset email to {user.email}: {exc}")
 
     return {
         "ok": True,
@@ -618,7 +663,8 @@ def reset_password(
         )
 
     user = db.query(models.User).filter(
-        models.User.password_reset_token_hash == password_reset_token_hash(token)
+        models.User.password_reset_token_hash == password_reset_token_hash(
+            token)
     ).first()
 
     if (
@@ -680,7 +726,6 @@ def get_user_from_header(
         )
 
     return user
-
 
 
 # ============================================================
@@ -780,6 +825,7 @@ def update_profile_password(
     db.commit()
 
     return {"ok": True}
+
 
 def get_admin_user(
     user: models.User = Depends(get_user_from_header),
@@ -1029,8 +1075,8 @@ def submit_answer(
         quiz_id=quiz.id,
         selected_index=sub.selected_index,
         is_correct=is_correct,
-        score=int(is_correct),
-        max_score=1,
+        score=5 if is_correct else 0,
+        max_score=5,
     )
 
     db.add(submission)
@@ -1050,12 +1096,16 @@ def select_word_search(
     user: models.User = Depends(get_user_from_header),
     db: Session = Depends(get_db),
 ):
-    quiz = db.query(models.Quiz).filter_by(id=selection.quiz_id, quiz_type="word_search").first()
+    quiz = db.query(models.Quiz).filter_by(
+        id=selection.quiz_id, quiz_type="word_search").first()
     if not quiz or quiz.date != sri_lanka_today() or quiz.expiry < local_naive_now():
-        raise HTTPException(status_code=400, detail="This word search is not available.")
-    progress = db.query(models.WordSearchProgress).filter_by(user_id=user.id, quiz_id=quiz.id).first()
+        raise HTTPException(
+            status_code=400, detail="This word search is not available.")
+    progress = db.query(models.WordSearchProgress).filter_by(
+        user_id=user.id, quiz_id=quiz.id).first()
     if not progress:
-        progress = models.WordSearchProgress(user_id=user.id, quiz_id=quiz.id, found_words=[])
+        progress = models.WordSearchProgress(
+            user_id=user.id, quiz_id=quiz.id, found_words=[])
         db.add(progress)
         db.commit()
         db.refresh(progress)
@@ -1064,10 +1114,13 @@ def select_word_search(
     found = list(progress.found_words or [])
     _, placements = word_search_layout(quiz, user.id, len(found))
     selected = [tuple(cell) for cell in selection.cells]
-    match = next((p for p in placements if p["word"] not in found and (selected == p["cells"] or selected == list(reversed(p["cells"])))), None)
+    match = next((p for p in placements if p["word"] not in found and (
+        selected == p["cells"] or selected == list(reversed(p["cells"])))), None)
     if match:
-        found.append(match["word"]); progress.found_words = found
-        if len(found) == len(placements): progress.completed_at = datetime.utcnow()
+        found.append(match["word"])
+        progress.found_words = found
+        if len(found) == len(placements):
+            progress.completed_at = datetime.utcnow()
         db.commit()
     payload = word_search_payload(quiz, user, db)
     payload["correct_selection"] = bool(match)
@@ -1080,12 +1133,16 @@ def start_word_search(
     user: models.User = Depends(get_user_from_header),
     db: Session = Depends(get_db),
 ):
-    quiz = db.query(models.Quiz).filter_by(id=quiz_id, quiz_type="word_search").first()
+    quiz = db.query(models.Quiz).filter_by(
+        id=quiz_id, quiz_type="word_search").first()
     if not quiz or quiz.date != sri_lanka_today() or quiz.expiry < local_naive_now():
-        raise HTTPException(status_code=400, detail="This word search is not available.")
-    progress = db.query(models.WordSearchProgress).filter_by(user_id=user.id, quiz_id=quiz.id).first()
+        raise HTTPException(
+            status_code=400, detail="This word search is not available.")
+    progress = db.query(models.WordSearchProgress).filter_by(
+        user_id=user.id, quiz_id=quiz.id).first()
     if not progress:
-        progress = models.WordSearchProgress(user_id=user.id, quiz_id=quiz.id, found_words=[])
+        progress = models.WordSearchProgress(
+            user_id=user.id, quiz_id=quiz.id, found_words=[])
         db.add(progress)
         db.commit()
     return word_search_payload(quiz, user, db)
@@ -1097,12 +1154,16 @@ def start_bug_hunt(
     user: models.User = Depends(get_user_from_header),
     db: Session = Depends(get_db),
 ):
-    quiz = db.query(models.Quiz).filter_by(id=quiz_id, quiz_type="bug_hunt").first()
+    quiz = db.query(models.Quiz).filter_by(
+        id=quiz_id, quiz_type="bug_hunt").first()
     if not quiz or quiz.date != sri_lanka_today() or quiz.expiry < local_naive_now():
-        raise HTTPException(status_code=400, detail="This Bug Hunt is not available.")
-    progress = db.query(models.BugHuntProgress).filter_by(user_id=user.id, quiz_id=quiz.id).first()
+        raise HTTPException(
+            status_code=400, detail="This Bug Hunt is not available.")
+    progress = db.query(models.BugHuntProgress).filter_by(
+        user_id=user.id, quiz_id=quiz.id).first()
     if not progress:
-        progress = models.BugHuntProgress(user_id=user.id, quiz_id=quiz.id, current_round=0, answers=[])
+        progress = models.BugHuntProgress(
+            user_id=user.id, quiz_id=quiz.id, current_round=0, answers=[])
         db.add(progress)
         db.commit()
     return bug_hunt_payload(quiz, user, db)
@@ -1114,12 +1175,16 @@ def answer_bug_hunt(
     user: models.User = Depends(get_user_from_header),
     db: Session = Depends(get_db),
 ):
-    quiz = db.query(models.Quiz).filter_by(id=answer.quiz_id, quiz_type="bug_hunt").first()
+    quiz = db.query(models.Quiz).filter_by(
+        id=answer.quiz_id, quiz_type="bug_hunt").first()
     if not quiz or quiz.date != sri_lanka_today() or quiz.expiry < local_naive_now():
-        raise HTTPException(status_code=400, detail="This Bug Hunt is not available.")
-    progress = db.query(models.BugHuntProgress).filter_by(user_id=user.id, quiz_id=quiz.id).first()
+        raise HTTPException(
+            status_code=400, detail="This Bug Hunt is not available.")
+    progress = db.query(models.BugHuntProgress).filter_by(
+        user_id=user.id, quiz_id=quiz.id).first()
     if not progress:
-        raise HTTPException(status_code=400, detail="Start the Bug Hunt before submitting an answer.")
+        raise HTTPException(
+            status_code=400, detail="Start the Bug Hunt before submitting an answer.")
     if progress.completed_at or (datetime.utcnow() - progress.started_at).total_seconds() >= quiz.duration_seconds:
         return bug_hunt_payload(quiz, user, db)
     round_data = bug_hunt_round_data(quiz, user.id, progress.current_round)
@@ -1151,38 +1216,53 @@ def answer_bug_hunt(
 
 @app.post("/api/quiz/{quiz_id}/optimal-point/start")
 def start_optimal_point(quiz_id: int, user: models.User = Depends(get_user_from_header), db: Session = Depends(get_db)):
-    quiz = db.query(models.Quiz).filter_by(id=quiz_id, quiz_type="optimal_point").first()
+    quiz = db.query(models.Quiz).filter_by(
+        id=quiz_id, quiz_type="optimal_point").first()
     if not quiz or quiz.date != sri_lanka_today() or quiz.expiry < local_naive_now():
-        raise HTTPException(status_code=400, detail="This Optimal Point challenge is not available.")
-    progress = db.query(models.OptimalPointProgress).filter_by(user_id=user.id, quiz_id=quiz.id).first()
+        raise HTTPException(
+            status_code=400, detail="This Optimal Point challenge is not available.")
+    progress = db.query(models.OptimalPointProgress).filter_by(
+        user_id=user.id, quiz_id=quiz.id).first()
     if not progress:
-        progress = models.OptimalPointProgress(user_id=user.id, quiz_id=quiz.id, current_round=0, answers=[])
-        db.add(progress); db.commit()
+        progress = models.OptimalPointProgress(
+            user_id=user.id, quiz_id=quiz.id, current_round=0, answers=[])
+        db.add(progress)
+        db.commit()
     return optimal_point_payload(quiz, user, db)
 
 
 @app.post("/api/quiz/optimal-point/answer")
 def answer_optimal_point(answer: schemas.OptimalPointAnswer, user: models.User = Depends(get_user_from_header), db: Session = Depends(get_db)):
-    quiz = db.query(models.Quiz).filter_by(id=answer.quiz_id, quiz_type="optimal_point").first()
+    quiz = db.query(models.Quiz).filter_by(
+        id=answer.quiz_id, quiz_type="optimal_point").first()
     if not quiz or quiz.date != sri_lanka_today() or quiz.expiry < local_naive_now():
-        raise HTTPException(status_code=400, detail="This Optimal Point challenge is not available.")
-    progress = db.query(models.OptimalPointProgress).filter_by(user_id=user.id, quiz_id=quiz.id).first()
+        raise HTTPException(
+            status_code=400, detail="This Optimal Point challenge is not available.")
+    progress = db.query(models.OptimalPointProgress).filter_by(
+        user_id=user.id, quiz_id=quiz.id).first()
     if not progress:
-        raise HTTPException(status_code=400, detail="Enter Signal Lab before submitting an answer.")
+        raise HTTPException(
+            status_code=400, detail="Enter Signal Lab before submitting an answer.")
     if progress.completed_at or (datetime.utcnow() - progress.started_at).total_seconds() >= quiz.duration_seconds:
         return optimal_point_payload(quiz, user, db)
-    round_data = optimal_point_round_data(quiz, user.id, progress.current_round)
+    round_data = optimal_point_round_data(
+        quiz, user.id, progress.current_round)
     dx = answer.x - round_data["target_x"]
     dy = answer.y - round_data["target_y"]
     distance = math.sqrt(dx * dx + dy * dy)
     tolerance = round_data["tolerance"]
-    points = 3 if distance <= tolerance else 2 if distance <= tolerance * 1.8 else 1 if distance <= tolerance * 3 else 0
+    points = 3 if distance <= tolerance else 2 if distance <= tolerance * \
+        1.8 else 1 if distance <= tolerance * 3 else 0
     answers = list(progress.answers or [])
-    answers.append({"round": progress.current_round + 1, "points": points, "distance": round(distance, 1), "selected_x": round(answer.x, 1), "selected_y": round(answer.y, 1), "target_x": round(round_data["target_x"], 1), "target_y": round(round_data["target_y"], 1), "explanation": round_data["explanation"]})
-    progress.answers = answers; progress.current_round += 1
-    if progress.current_round >= len((quiz.optimal_point_config or {}).get("rounds", [])): progress.completed_at = datetime.utcnow()
+    answers.append({"round": progress.current_round + 1, "points": points, "distance": round(distance, 1), "selected_x": round(answer.x, 1), "selected_y": round(
+        answer.y, 1), "target_x": round(round_data["target_x"], 1), "target_y": round(round_data["target_y"], 1), "explanation": round_data["explanation"]})
+    progress.answers = answers
+    progress.current_round += 1
+    if progress.current_round >= len((quiz.optimal_point_config or {}).get("rounds", [])):
+        progress.completed_at = datetime.utcnow()
     db.commit()
-    payload = optimal_point_payload(quiz, user, db); payload["round_result"] = answers[-1]
+    payload = optimal_point_payload(quiz, user, db)
+    payload["round_result"] = answers[-1]
     return payload
 
 
@@ -1311,6 +1391,7 @@ def create_quiz_comment(
 # ADMIN - QUIZZES
 # ============================================================
 
+
 @app.post("/api/admin/quiz")
 def create_quiz(
     q: schemas.QuizCreate,
@@ -1326,14 +1407,19 @@ def create_quiz(
         )
 
     if q.quiz_type == "multiple_choice" and (len(q.options) != 4 or any(not option.strip() for option in q.options)):
-        raise HTTPException(status_code=400, detail="Multiple-choice quizzes require four options.")
+        raise HTTPException(
+            status_code=400, detail="Multiple-choice quizzes require four options.")
     if q.quiz_type == "word_search":
         items = q.word_search_items or []
-        words = ["".join(ch for ch in str(item.get("word", "")).upper() if ch.isalpha()) for item in items]
+        words = ["".join(ch for ch in str(item.get("word", "")
+                                          ).upper() if ch.isalpha()) for item in items]
         if not 3 <= len(words) <= 10 or any(len(word) < 3 or len(word) > 15 for word in words) or len(set(words)) != len(words):
-            raise HTTPException(status_code=400, detail="Word searches require 3–10 unique words of 3–15 letters.")
-    bug_hunt_rounds = validate_bug_hunt_rounds(q.bug_hunt_rounds) if q.quiz_type == "bug_hunt" else []
-    optimal_point_rounds = validate_optimal_point_rounds(q.optimal_point_rounds) if q.quiz_type == "optimal_point" else []
+            raise HTTPException(
+                status_code=400, detail="Word searches require 3–10 unique words of 3–15 letters.")
+    bug_hunt_rounds = validate_bug_hunt_rounds(
+        q.bug_hunt_rounds) if q.quiz_type == "bug_hunt" else []
+    optimal_point_rounds = validate_optimal_point_rounds(
+        q.optimal_point_rounds) if q.quiz_type == "optimal_point" else []
 
     # Keep exactly one active quiz per calendar date.
     existing = (
@@ -1363,9 +1449,12 @@ def create_quiz(
         expiry=quiz_expiry_for_date(q.date),
         is_active=True,
         quiz_type=q.quiz_type,
-        word_search_config={"items": [{"word": words[index], "clue": str((q.word_search_items or [])[index].get("clue", "")).strip() or "Find the hidden term."} for index in range(len(words))]} if q.quiz_type == "word_search" else None,
-        bug_hunt_config={"rounds": bug_hunt_rounds} if q.quiz_type == "bug_hunt" else None,
-        optimal_point_config={"rounds": optimal_point_rounds} if q.quiz_type == "optimal_point" else None,
+        word_search_config={"items": [{"word": words[index], "clue": str((q.word_search_items or [])[index].get("clue", "")).strip(
+        ) or "Find the hidden term."} for index in range(len(words))]} if q.quiz_type == "word_search" else None,
+        bug_hunt_config={
+            "rounds": bug_hunt_rounds} if q.quiz_type == "bug_hunt" else None,
+        optimal_point_config={
+            "rounds": optimal_point_rounds} if q.quiz_type == "optimal_point" else None,
         duration_seconds=q.duration_seconds,
     )
 
@@ -1527,13 +1616,18 @@ def update_quiz(
     previous_correct_index = quiz.correct_index
 
     if q.quiz_type == "multiple_choice" and (len(q.options) != 4 or any(not option.strip() for option in q.options)):
-        raise HTTPException(status_code=400, detail="Multiple-choice quizzes require four options.")
+        raise HTTPException(
+            status_code=400, detail="Multiple-choice quizzes require four options.")
     items = q.word_search_items or []
-    words = ["".join(ch for ch in str(item.get("word", "")).upper() if ch.isalpha()) for item in items]
+    words = ["".join(ch for ch in str(item.get("word", "")
+                                      ).upper() if ch.isalpha()) for item in items]
     if q.quiz_type == "word_search" and (not 3 <= len(words) <= 10 or any(len(word) < 3 or len(word) > 15 for word in words) or len(set(words)) != len(words)):
-        raise HTTPException(status_code=400, detail="Word searches require 3–10 unique words of 3–15 letters.")
-    bug_hunt_rounds = validate_bug_hunt_rounds(q.bug_hunt_rounds) if q.quiz_type == "bug_hunt" else []
-    optimal_point_rounds = validate_optimal_point_rounds(q.optimal_point_rounds) if q.quiz_type == "optimal_point" else []
+        raise HTTPException(
+            status_code=400, detail="Word searches require 3–10 unique words of 3–15 letters.")
+    bug_hunt_rounds = validate_bug_hunt_rounds(
+        q.bug_hunt_rounds) if q.quiz_type == "bug_hunt" else []
+    optimal_point_rounds = validate_optimal_point_rounds(
+        q.optimal_point_rounds) if q.quiz_type == "optimal_point" else []
 
     quiz.question = q.question
     quiz.options = q.options
@@ -1543,9 +1637,12 @@ def update_quiz(
     quiz.expiry = quiz_expiry_for_date(q.date)
     quiz.is_active = True
     quiz.quiz_type = q.quiz_type
-    quiz.word_search_config = {"items": [{"word": words[index], "clue": str(items[index].get("clue", "")).strip() or "Find the hidden term."} for index in range(len(words))]} if q.quiz_type == "word_search" else None
-    quiz.bug_hunt_config = {"rounds": bug_hunt_rounds} if q.quiz_type == "bug_hunt" else None
-    quiz.optimal_point_config = {"rounds": optimal_point_rounds} if q.quiz_type == "optimal_point" else None
+    quiz.word_search_config = {"items": [{"word": words[index], "clue": str(items[index].get("clue", "")).strip(
+    ) or "Find the hidden term."} for index in range(len(words))]} if q.quiz_type == "word_search" else None
+    quiz.bug_hunt_config = {
+        "rounds": bug_hunt_rounds} if q.quiz_type == "bug_hunt" else None
+    quiz.optimal_point_config = {
+        "rounds": optimal_point_rounds} if q.quiz_type == "optimal_point" else None
     quiz.duration_seconds = q.duration_seconds
 
     if previous_correct_index != q.correct_index:
@@ -1949,7 +2046,8 @@ def leaderboard(
         ]
 
         correct = sum(submission.score for submission in submissions)
-        available_points = sum(submission.max_score for submission in submissions)
+        available_points = sum(
+            submission.max_score for submission in submissions)
 
         # Preserve the corrected ranking rule:
         # when monthly scores are equal, the user who reached
