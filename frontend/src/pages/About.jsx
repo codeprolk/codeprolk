@@ -1,10 +1,10 @@
 import React from 'react';
 
 const offers = [
-  'AI/ML Solutions — custom models and automation pipelines.',
-  'Software Development — performant, scalable applications.',
-  'Algorithmic Design — optimized solutions for complex problems.',
-  'Data Analytics & Insights — actionable intelligence for decision making.',
+  'Products — digital platforms designed to make everyday work simpler.',
+  'AI & Generative AI — useful applications, agents, and intelligent automation.',
+  'Software Engineering — reliable web, backend, and integrated systems.',
+  'Data & Education — business insight and practical technology training.',
 ];
 
 function About() {
@@ -19,14 +19,12 @@ function About() {
           <div className="about-hero-copy">
             <p className="about-page-tag">CODEPRO LK / ABOUT US</p>
 
-            <h1>Building Skills, Systems, and Future-Ready Technology</h1>
+            <h1>Building Intelligent Technology Solutions.</h1>
 
             <p>
-              CodePRO LK is a technology-driven platform dedicated to empowering individuals
-              and businesses through innovative services and cutting-edge education. In today’s
-              AI-driven world, every industry is leveraging the power of artificial intelligence
-              to revolutionize operations and enhance capabilities. We at CodePRO LK are
-              committed to keeping you ahead of the curve.
+              CodeProLK is a technology company building digital products,
+              delivering AI and software engineering solutions, and helping
+              people develop practical skills for a changing world.
             </p>
           </div>
 
@@ -36,9 +34,9 @@ function About() {
             <h2>Technology with practical impact.</h2>
 
             <p>
-              We combine education, AI-powered services, software engineering,
-              algorithmic thinking, and data insights to help people and businesses
-              move confidently into the digital future.
+              We bring product thinking, engineering, AI, analytics, and
+              professional learning together to solve real problems and create
+              lasting value.
             </p>
           </div>
         </header>
@@ -53,11 +51,10 @@ function About() {
             <h2>Our Mission</h2>
 
             <p>
-              Helping talented individuals to reach the international market with a
-              strong technological background. We offer a comprehensive suite of
-              AI-powered services tailored to specific needs, from automating routine
-              tasks to making data-driven decisions, alongside educational resources
-              that enable practitioners to acquire the skills necessary to thrive.
+              We build and grow our own technology products, partner with
+              organisations to deliver useful software and AI solutions, and
+              share practical learning that helps individuals develop
+              future-ready technology skills.
             </p>
           </article>
         </div>
@@ -73,8 +70,8 @@ function About() {
               <h2>What We Offer</h2>
 
               <p>
-                Our work is focused on helping learners, creators, and businesses
-                use technology in a practical and meaningful way.
+                We build products, deliver services, and educate people through
+                work designed around practical outcomes.
               </p>
             </div>
 

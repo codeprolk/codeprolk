@@ -25,6 +25,7 @@ import AdminPage from "./pages/Admin";
 import Blog from "./pages/Blog";
 import AdminBlog from "./pages/AdminBlog";
 import Leaderboard from "./pages/Leaderboard";
+import Products from "./pages/Products";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Profile from "./pages/Profile";
 import { getToken, getTokenPayload, logout } from "./utils/auth";
@@ -440,6 +441,7 @@ function SiteHeader({
       <nav className={`site-nav ${menuOpen ? "open" : ""}`}>
         <NavLink to="/" end onClick={() => setMenuOpen(false)}>HOME</NavLink>
         <NavLink to="/services" onClick={() => setMenuOpen(false)}>SERVICES</NavLink>
+        <NavLink to="/products" onClick={() => setMenuOpen(false)}>PRODUCTS</NavLink>
         <NavLink to="/blog" onClick={() => setMenuOpen(false)}>BLOG</NavLink>
         <NavLink to="/courses" onClick={() => setMenuOpen(false)}>COURSES</NavLink>
         <NavLink to="/about" onClick={() => setMenuOpen(false)}>ABOUT</NavLink>
@@ -679,6 +681,7 @@ function App() {
             <Route path="/disclaimer" element={<Disclaimer />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/services" element={<Services />} />
+            <Route path="/products" element={<Products />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/courses" element={<Courses />} />
             <Route path="/contact" element={<Contact />} />

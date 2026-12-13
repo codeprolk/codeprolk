@@ -9,41 +9,41 @@ const whatsappLink =
 const serviceItems = [
   {
     number: '01',
-    eyebrow: 'AI / Machine Learning',
-    title: 'AI/ML Solutions',
+    eyebrow: 'AI / Generative AI',
+    title: 'AI & Generative AI Solutions',
     image:
       'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
-    imageAlt: 'AI and machine learning technology circuit visual',
+    imageAlt: 'Abstract artificial intelligence visualization',
     description:
-      'Natural Language Processing (NLP): We create intelligent chatbots, sentiment analysis tools, and automated document classification systems that streamline customer service, boost engagement, and save time in processing large volumes of text. Computer Vision: Our computer vision solutions include object detection, image recognition, and quality inspection systems. Predictive Analytics: By analyzing historical data, we build models that forecast demand, optimize inventory, and manage risk. Automation Solutions: We specialize in automating repetitive tasks, such as data extraction and classification, through AI-driven workflows.',
+      'Move beyond AI experiments. We build useful AI applications that bring language models, your business knowledge, and existing workflows together to reduce manual work and improve decisions.',
   },
   {
     number: '02',
-    eyebrow: 'Custom Software',
-    title: 'Software Development',
+    eyebrow: 'Product Engineering',
+    title: 'Software Engineering',
     image: softwareDevelopmentImage,
     imageAlt: 'Software development workspace visual',
     description:
-      'Customized Solutions: We specialize in developing software tailored to address the unique requirements of each client, ensuring our solutions align with their business goals and user expectations. High Performance & Scalability: Our software products are designed for speed and scalability, enabling seamless handling of large data volumes and user growth. Reliable and Secure: We emphasize robust architecture and best security practices to protect data integrity and minimize downtime.',
+      'Build reliable digital experiences around the way your organisation works. We partner from product discovery through delivery, creating maintainable software that can grow with your business.',
   },
   {
     number: '03',
-    eyebrow: 'Analytics / Insights',
-    title: 'Data Analytics & Insights',
+    eyebrow: 'Analytics / Decision Support',
+    title: 'Data Analytics & Business Intelligence',
     image: dataAnalyticsImage,
     imageAlt: 'Data analytics and insight dashboard visual',
     description:
-      'In-depth Data Analysis: We utilize advanced analytics to examine data thoroughly, revealing hidden patterns, trends, and outliers. Data Visualization: Our team transforms complex datasets into clear, engaging visualizations, making it easy for stakeholders to understand key insights. Strategic Insights for Decision-Making: By generating actionable insights, we enable businesses to make informed, data-driven decisions.',
+      'Make business data easier to trust and act on. We help teams bring information together, understand what is changing, and use clear insights to make more confident decisions.',
   },
   {
     number: '04',
-    eyebrow: 'Problem Solving',
-    title: 'Algorithmic Design',
+    eyebrow: 'Connected Systems',
+    title: 'Integration & Automation',
     image:
       'https://images.unsplash.com/photo-1510511459019-5dda7724fd87?auto=format&fit=crop&w=900&q=80',
     imageAlt: 'Algorithmic design and code visual',
     description:
-      'Customized Solutions for Complex Problems: We build algorithms that are custom-designed to tackle your unique challenges. High-Performance and Efficiency: Our algorithms are engineered for peak performance, reducing computation time and resource consumption. Enhanced Accuracy and Reliability: Accuracy is at the core of our design philosophy, ensuring dependable results.',
+      'Reduce repetitive work and make your tools work better together. We identify the right points to connect systems, automate handoffs, and give your team time back for higher-value work.',
   },
 ];
 
@@ -57,9 +57,8 @@ function Services() {
           <h1>Our Services</h1>
 
           <p>
-            We create practical, modern, and scalable technology solutions for
-            AI, software development, data analytics, and algorithmic problem
-            solving.
+            We help individuals, startups, and businesses solve meaningful
+            challenges with intelligent software, AI, and actionable data.
           </p>
         </header>
 

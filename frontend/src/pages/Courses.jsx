@@ -31,12 +31,12 @@ function Courses() {
         <header className="courses-page-header">
           <p className="courses-page-tag">CODEPRO LK / COURSES</p>
 
-          <h1>Learn Future-Ready Skills</h1>
+          <h1>Professional Technology Training</h1>
 
           <p>
-            Explore practical courses designed to help you build strong
-            programming knowledge, AI skills, and real-world technology
-            confidence.
+            Project-based learning for Sri Lankan students, graduates, and
+            working professionals—connecting strong technical foundations to
+            the work you want to do next.
           </p>
         </header>
 
