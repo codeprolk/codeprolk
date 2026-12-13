@@ -358,7 +358,12 @@ function HomePage() {
   );
 }
 
-function SiteHeader({ menuOpen, setMenuOpen }) {
+function SiteHeader({
+  menuOpen,
+  setMenuOpen,
+  loginEnabled,
+  leaderboardEnabled,
+}) {
   const navigate = useNavigate();
   const token = getToken();
   const isAdmin = getTokenPayload(token)?.role === "admin";
@@ -408,7 +413,7 @@ function SiteHeader({ menuOpen, setMenuOpen }) {
     logout();
     setProfileOpen(false);
     setMenuOpen(false);
-    navigate("/login");
+    navigate(loginEnabled ? "/login" : "/");
   };
 
   const initials = (profile?.username || "U").trim().slice(0, 2).toUpperCase();
@@ -439,9 +444,11 @@ function SiteHeader({ menuOpen, setMenuOpen }) {
         <NavLink to="/courses" onClick={() => setMenuOpen(false)}>COURSES</NavLink>
         <NavLink to="/about" onClick={() => setMenuOpen(false)}>ABOUT</NavLink>
         <NavLink to="/contact" onClick={() => setMenuOpen(false)}>CONTACT</NavLink>
-        <NavLink className="leaderboard-link" to="/leaderboard" onClick={() => setMenuOpen(false)}>
-          LEADERBOARD
-        </NavLink>
+        {leaderboardEnabled && (
+          <NavLink className="leaderboard-link" to="/leaderboard" onClick={() => setMenuOpen(false)}>
+            LEADERBOARD
+          </NavLink>
+        )}
 
         {token && (
           <NavLink to="/quiz" onClick={() => setMenuOpen(false)}>QUIZ</NavLink>
@@ -489,15 +496,34 @@ function SiteHeader({ menuOpen, setMenuOpen }) {
               </div>
             )}
           </div>
-        ) : (
+        ) : loginEnabled ? (
           <NavLink to="/login" onClick={() => setMenuOpen(false)}>LOGIN</NavLink>
-        )}
+        ) : null}
       </nav>
     </header>
   );
 }
 
 function App() {
+  const [publicConfig, setPublicConfig] = useState({
+    login_enabled: true,
+    leaderboard_enabled: true,
+  });
+
+  useEffect(() => {
+    fetch("/api/public-config")
+      .then((response) => response.ok ? response.json() : null)
+      .then((config) => {
+        if (config) setPublicConfig(config);
+      })
+      .catch(() => {
+        // Keep the default enabled state if configuration cannot be loaded.
+      });
+  }, []);
+
+  const loginEnabled = publicConfig.login_enabled !== false;
+  const leaderboardEnabled = publicConfig.leaderboard_enabled !== false;
+
   const getBotButtonSize = () => {
     if (typeof window === "undefined") return 68;
     return window.innerWidth <= 720 ? 58 : 68;
@@ -638,7 +664,12 @@ function App() {
   return (
     <Router>
       <div className="page-shell">
-        <SiteHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
+        <SiteHeader
+          menuOpen={menuOpen}
+          setMenuOpen={setMenuOpen}
+          loginEnabled={loginEnabled}
+          leaderboardEnabled={leaderboardEnabled}
+        />
 
         <main className="site-content">
           <Routes>
@@ -651,15 +682,15 @@ function App() {
             <Route path="/blog" element={<Blog />} />
             <Route path="/courses" element={<Courses />} />
             <Route path="/contact" element={<Contact />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/login" element={loginEnabled ? <Login /> : <HomePage />} />
+            <Route path="/forgot-password" element={loginEnabled ? <ForgotPassword /> : <HomePage />} />
+            <Route path="/reset-password" element={loginEnabled ? <ResetPassword /> : <HomePage />} />
+            <Route path="/register" element={loginEnabled ? <Register /> : <HomePage />} />
+            <Route path="/leaderboard" element={leaderboardEnabled ? <Leaderboard /> : <HomePage />} />
             <Route
               path="/profile"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute loginEnabled={loginEnabled}>
                   <Profile />
                 </ProtectedRoute>
               }
@@ -667,7 +698,7 @@ function App() {
             <Route
               path="/quiz"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute loginEnabled={loginEnabled}>
                   <QuizPage />
                 </ProtectedRoute>
               }
@@ -675,7 +706,7 @@ function App() {
             <Route
               path="/admin"
               element={
-                <ProtectedRoute requireAdmin>
+                <ProtectedRoute requireAdmin loginEnabled={loginEnabled}>
                   <>
                   <AdminBlog />
                   <AdminPage />

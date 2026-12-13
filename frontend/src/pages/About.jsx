@@ -97,11 +97,11 @@ function About() {
 
             <p>
               For inquiries, collaborations or hiring, reach us at{' '}
-              <strong>info@codeprolk.com</strong>.
+              <strong>codeprolkyt@gmail.com</strong>.
             </p>
           </div>
 
-          <a className="about-contact-button" href="mailto:info@codeprolk.com">
+          <a className="about-contact-button" href="mailto:codeprolkyt@gmail.com">
             Email Us
             <span aria-hidden="true">→</span>
           </a>

@@ -50,6 +50,29 @@ PASSWORD_RESET_TOKEN_MINUTES = int(
     os.getenv("PASSWORD_RESET_TOKEN_MINUTES", "30"))
 
 
+def env_flag(name: str, default: bool = True) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def login_enabled() -> bool:
+    return env_flag("ENABLE_LOGIN", True)
+
+
+def leaderboard_enabled() -> bool:
+    return env_flag("ENABLE_LEADERBOARD", True)
+
+
+@app.get("/api/public-config")
+def public_config():
+    return {
+        "login_enabled": login_enabled(),
+        "leaderboard_enabled": leaderboard_enabled(),
+    }
+
+
 def sri_lanka_now():
     return datetime.now(SRI_LANKA_TZ)
 
@@ -532,6 +555,12 @@ def register(
     user: schemas.UserCreate,
     db: Session = Depends(get_db),
 ):
+    if not login_enabled():
+        raise HTTPException(
+            status_code=403,
+            detail="Login and registration are currently disabled",
+        )
+
     existing = db.query(models.User).filter(
         (models.User.email == user.email)
         | (models.User.username == user.username)
@@ -575,6 +604,12 @@ def login(
     data: dict,
     db: Session = Depends(get_db),
 ):
+    if not login_enabled():
+        raise HTTPException(
+            status_code=403,
+            detail="Login is currently disabled",
+        )
+
     email = data.get("email")
     password = data.get("password")
 
@@ -614,6 +649,12 @@ def forgot_password(
     data: dict,
     db: Session = Depends(get_db),
 ):
+    if not login_enabled():
+        raise HTTPException(
+            status_code=403,
+            detail="Login and account recovery are currently disabled",
+        )
+
     email = str(data.get("email", "")).strip().lower()
 
     if email:
@@ -647,6 +688,12 @@ def reset_password(
     data: dict,
     db: Session = Depends(get_db),
 ):
+    if not login_enabled():
+        raise HTTPException(
+            status_code=403,
+            detail="Login and account recovery are currently disabled",
+        )
+
     token = data.get("token")
     new_password = data.get("password")
 
@@ -1980,6 +2027,12 @@ def leaderboard(
     page: int = 1,
     db: Session = Depends(get_db),
 ):
+    if not leaderboard_enabled():
+        raise HTTPException(
+            status_code=403,
+            detail="Leaderboard is currently disabled",
+        )
+
     if page < 1:
         raise HTTPException(
             status_code=400,

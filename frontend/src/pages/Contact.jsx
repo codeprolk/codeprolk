@@ -6,7 +6,7 @@ import whatsappIcon from '../assests/black-icons/whatsapp.png';
 import youtubeIcon from '../assests/black-icons/youtube.png';
 import tiktokIcon from '../assests/black-icons/tiktok.png';
 
-const emailLink = 'mailto:info@codeprolk.com';
+const emailLink = 'mailto:codeprolkyt@gmail.com';
 
 const whatsappLink =
   'https://wa.me/94770874042?text=Hello%20CODEPRO%20LK%2C%20I%20would%20like%20to%20contact%20you.';
